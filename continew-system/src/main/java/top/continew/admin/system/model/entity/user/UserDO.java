@@ -105,6 +105,11 @@ public class UserDO extends BaseDO {
     private LocalDateTime pwdResetTime;
 
     /**
+     * 最后登录时间
+     */
+    private LocalDateTime lastLoginTime;
+
+    /**
      * 部门 ID
      */
     private Long deptId;

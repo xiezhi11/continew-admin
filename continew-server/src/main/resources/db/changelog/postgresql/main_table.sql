@@ -138,8 +138,9 @@ CREATE TABLE IF NOT EXISTS "sys_user" (
     "description"    varchar(200) DEFAULT NULL,
     "status"         int2         NOT NULL DEFAULT 1,
     "is_system"      bool         NOT NULL DEFAULT false,
-    "pwd_reset_time" timestamp    DEFAULT NULL,
-    "dept_id"        int8         NOT NULL,
+    "pwd_reset_time"  timestamp    DEFAULT NULL,
+    "last_login_time" timestamp    DEFAULT NULL,
+    "dept_id"         int8         NOT NULL,
     "create_user"    int8         DEFAULT NULL,
     "create_time"    timestamp    NOT NULL,
     "update_user"    int8         DEFAULT NULL,
@@ -165,8 +166,9 @@ COMMENT ON COLUMN "sys_user"."avatar"         IS '头像';
 COMMENT ON COLUMN "sys_user"."description"    IS '描述';
 COMMENT ON COLUMN "sys_user"."status"         IS '状态（1：启用；2：禁用）';
 COMMENT ON COLUMN "sys_user"."is_system"      IS '是否为系统内置数据';
-COMMENT ON COLUMN "sys_user"."pwd_reset_time" IS '最后一次修改密码时间';
-COMMENT ON COLUMN "sys_user"."dept_id"        IS '部门ID';
+COMMENT ON COLUMN "sys_user"."pwd_reset_time"  IS '最后一次修改密码时间';
+COMMENT ON COLUMN "sys_user"."last_login_time" IS '最后登录时间';
+COMMENT ON COLUMN "sys_user"."dept_id"         IS '部门ID';
 COMMENT ON COLUMN "sys_user"."create_user"    IS '创建人';
 COMMENT ON COLUMN "sys_user"."create_time"    IS '创建时间';
 COMMENT ON COLUMN "sys_user"."update_user"    IS '修改人';

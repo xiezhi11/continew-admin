@@ -19,6 +19,7 @@
             t1.status,
             t1.is_system,
             t1.pwd_reset_time,
+            t1.last_login_time,
             t1.dept_id,
             t2.name AS deptName
         FROM sys_user AS t1

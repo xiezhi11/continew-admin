@@ -489,12 +489,19 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO, UserRes
         String description = query.getDescription();
         DisEnableStatusEnum status = query.getStatus();
         List<LocalDateTime> createTimeList = query.getCreateTime();
+        List<LocalDateTime> lastLoginTimeList = query.getLastLoginTime();
         Long deptId = query.getDeptId();
         List<Long> userIdList = query.getUserIds();
         // 获取排除用户 ID 列表
         List<Long> excludeUserIdList = null;
         if (query.getRoleId() != null) {
             excludeUserIdList = userRoleService.listUserIdByRoleId(query.getRoleId());
+        }
+        // 按角色筛选用户（查询拥有指定角色的用户）
+        List<Long> includeUserIdList = null;
+        boolean filterByRole = query.getFilterRoleId() != null;
+        if (filterByRole) {
+            includeUserIdList = userRoleService.listUserIdByRoleId(query.getFilterRoleId());
         }
         return new QueryWrapper<UserDO>().and(StrUtil.isNotBlank(description), q -> q.like("t1.username", description)
             .or()
@@ -504,6 +511,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO, UserRes
             .eq(status != null, "t1.status", status)
             .between(CollUtil.isNotEmpty(createTimeList), "t1.create_time", CollUtil.getFirst(createTimeList), CollUtil
                 .getLast(createTimeList))
+            .between(CollUtil.isNotEmpty(lastLoginTimeList), "t1.last_login_time", CollUtil
+                .getFirst(lastLoginTimeList), CollUtil.getLast(lastLoginTimeList))
             .and(deptId != null, q -> {
                 List<Long> deptIdList = CollUtils.mapToList(deptService.listChildren(deptId), DeptDO::getId);
                 deptIdList.add(deptId);
@@ -511,6 +520,9 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO, UserRes
             })
             .in(CollUtil.isNotEmpty(userIdList), "t1.id", userIdList)
             .notIn(CollUtil.isNotEmpty(excludeUserIdList), "t1.id", excludeUserIdList)
+            // 按角色筛选：有匹配用户时使用 IN 条件；指定角色但无匹配用户时使用 1=0 返回空结果
+            .in(filterByRole && CollUtil.isNotEmpty(includeUserIdList), "t1.id", includeUserIdList)
+            .apply(filterByRole && CollUtil.isEmpty(includeUserIdList), "1=0")
             .eq("t1.deleted", 0L);
     }
 

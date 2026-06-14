@@ -160,6 +160,13 @@ public class UserDetailResp extends BaseDetailResp {
     @Schema(description = "最后一次修改密码时间", example = "2023-08-08 08:08:08", type = "string")
     private LocalDateTime pwdResetTime;
 
+    /**
+     * 最后登录时间
+     */
+    @Schema(description = "最后登录时间", example = "2023-08-08 08:08:08", type = "string")
+    @ExcelProperty(value = "最后登录时间", order = 15)
+    private LocalDateTime lastLoginTime;
+
     @Override
     public Boolean getDisabled() {
         return this.getIsSystem() || Objects.equals(this.getId(), UserContextHolder.getUserId());

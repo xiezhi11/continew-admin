@@ -31,6 +31,7 @@ import top.continew.starter.security.mask.annotation.JsonMask;
 import top.continew.starter.security.mask.enums.MaskType;
 
 import java.io.Serial;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -128,6 +129,12 @@ public class UserResp extends BaseDetailResp {
      */
     @Schema(description = "角色名称列表", example = "测试人员")
     private List<String> roleNames;
+
+    /**
+     * 最后登录时间
+     */
+    @Schema(description = "最后登录时间", example = "2023-08-08 08:08:08", type = "string")
+    private LocalDateTime lastLoginTime;
 
     @Override
     public Boolean getDisabled() {
