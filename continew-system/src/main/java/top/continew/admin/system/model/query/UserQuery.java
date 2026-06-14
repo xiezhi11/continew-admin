@@ -72,8 +72,23 @@ public class UserQuery implements Serializable {
 
     /**
      * 角色 ID
-     * <p>用于在角色授权用户时，过滤掉已经分配给该角色的用户</p>
+     * <p>用于在角色授权用户时，过滤掉已经分配给该角色的用户（“排除”语义，区别于 {@link #roleIds}）</p>
      */
     @Schema(description = "角色 ID", example = "1")
     private Long roleId;
+
+    /**
+     * 角色 ID 列表
+     * <p>用于按角色筛选用户，仅返回拥有所列角色之一的用户（“包含”语义，区别于 {@link #roleId}）</p>
+     */
+    @Schema(description = "角色 ID 列表（筛选拥有指定角色之一的用户）", example = "[1,2]")
+    private List<Long> roleIds;
+
+    /**
+     * 最近登录时间
+     * <p>按用户最近一次成功登录的时间范围筛选，格式为 [开始时间, 结束时间]</p>
+     */
+    @Schema(description = "最近登录时间", example = "2023-08-08 00:00:00,2023-08-08 23:59:59")
+    @Size(max = 2, message = "最近登录时间必须是一个范围")
+    private List<LocalDateTime> lastLoginTime;
 }

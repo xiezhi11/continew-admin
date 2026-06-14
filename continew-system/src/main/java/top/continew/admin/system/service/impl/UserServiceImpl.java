@@ -60,6 +60,7 @@ import top.continew.admin.common.context.UserContextHolder;
 import top.continew.admin.common.enums.DisEnableStatusEnum;
 import top.continew.admin.common.enums.GenderEnum;
 import top.continew.admin.common.util.SecureUtils;
+import top.continew.admin.system.enums.LogStatusEnum;
 import top.continew.admin.system.enums.OptionCategoryEnum;
 import top.continew.admin.system.mapper.user.UserMapper;
 import top.continew.admin.system.model.entity.DeptDO;
@@ -491,6 +492,8 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO, UserRes
         List<LocalDateTime> createTimeList = query.getCreateTime();
         Long deptId = query.getDeptId();
         List<Long> userIdList = query.getUserIds();
+        List<Long> roleIdList = query.getRoleIds();
+        List<LocalDateTime> lastLoginTimeList = query.getLastLoginTime();
         // 获取排除用户 ID 列表
         List<Long> excludeUserIdList = null;
         if (query.getRoleId() != null) {
@@ -511,6 +514,13 @@ public class UserServiceImpl extends BaseServiceImpl<UserMapper, UserDO, UserRes
             })
             .in(CollUtil.isNotEmpty(userIdList), "t1.id", userIdList)
             .notIn(CollUtil.isNotEmpty(excludeUserIdList), "t1.id", excludeUserIdList)
+            // 按角色筛选：仅返回拥有指定角色之一的用户（roleIds 为“包含”语义，区别于上方 roleId 的“排除”语义）
+            .inSql(CollUtil.isNotEmpty(roleIdList), "t1.id", "SELECT user_id FROM sys_user_role WHERE role_id IN ("
+                + CollUtil.join(roleIdList, StringConstants.COMMA) + ")")
+            // 按最近登录时间筛选：用户最近一次成功登录（module='登录'，status=成功）的时间需落在指定区间内
+            .apply(CollUtil
+                .isNotEmpty(lastLoginTimeList), "(SELECT MAX(sl.create_time) FROM sys_log sl WHERE sl.create_user = t1.id AND sl.module = {0} AND sl.status = {1}) BETWEEN {2} AND {3}", "登录", LogStatusEnum.SUCCESS
+                    .getValue(), CollUtil.getFirst(lastLoginTimeList), CollUtil.getLast(lastLoginTimeList))
             .eq("t1.deleted", 0L);
     }
 
